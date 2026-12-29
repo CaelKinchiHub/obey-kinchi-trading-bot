@@ -1,173 +1,525 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#0b0f19">
-  <title>OBEY KINCHI TRADING BOT</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0f19">
+<title>OBEY KINCHI TRADING BOT</title>
 
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#0b0f19;color:white;min-height:100vh}
+.container{max-width:900px;margin:auto;padding:16px}
+header{text-align:center;padding:24px 10px}
+header h1{font-size:25px;color:#38bdf8;margin-bottom:10px}
+header p{color:#9ca3af;margin:8px}
+.card{background:#121827;border:1px solid #252d3d;border-radius:15px;padding:18px;margin-bottom:16px}
+h2{font-size:19px;margin-bottom:15px}
+.status{padding:13px;border-radius:9px;background:#1b2232;color:#facc15;text-align:center;margin-bottom:15px}
+label{display:block;color:#cbd5e1;margin:12px 0 6px}
+input,select{width:100%;padding:13px;border-radius:9px;border:1px solid #30394d;background:#0b0f19;color:white;margin-bottom:10px}
+button{padding:13px;border:0;border-radius:9px;font-weight:bold;cursor:pointer;margin-top:6px}
+.connect-btn{width:100%;background:#2563eb;color:white}
+.start-btn{background:#16a34a;color:white;width:100%}
+.stop-btn{background:#dc2626;color:white;width:100%}
+.market-grid,.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.market{background:#1a2232;border:1px solid #30394d;color:white;width:100%;padding:16px 8px}
+.market.active{border-color:#38bdf8;background:#10283a}
+.stats{grid-template-columns:repeat(3,1fr)}
+.stat{background:#0b0f19;padding:15px 5px;text-align:center;border-radius:10px;overflow-wrap:anywhere}
+.stat strong{display:block;font-size:20px;margin-bottom:8px}
+.stat span{font-size:12px;color:#9ca3af}
+.balance-box{background:#0b0f19;text-align:center;padding:20px;border-radius:10px;margin-bottom:12px}
+.balance-box strong{display:block;font-size:28px;margin-top:10px}
+.analysis{background:#0b0f19;padding:15px;border-radius:10px;white-space:pre-line;line-height:1.8;font-size:14px;overflow-wrap:anywhere}
+.note{font-size:12px;line-height:1.6;color:#facc15;margin-top:12px}
+.history{background:#0b0f19;padding:12px;border-radius:9px;max-height:200px;overflow:auto;font-size:13px;line-height:1.8}
+footer{text-align:center;color:#9ca3af;padding:25px;font-size:13px}
+button:disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:400px){header h1{font-size:21px}.card{padding:14px}}
+</style>
+</head>
 
-    body {
-      font-family: Arial, sans-serif;
-      background: #0b0f19;
-      color: #ffffff;
-      min-height: 100vh;
-    }
+<body>
+<div class="container">
 
-    .container {
-      width: 100%;
-      max-width: 900px;
-      margin: auto;
-      padding: 16px;
-    }
+<header>
+<h1>🤖 OBEY KINCHI TRADING BOT</h1>
+<p>Deriv Live Market Analysis Dashboard</p>
+<p>Powered by Obey Kinchi · God First 🙏</p>
+</header>
 
-    header {
-      text-align: center;
-      padding: 20px 10px;
-      margin-bottom: 16px;
-    }
+<section class="card">
+<h2>🔐 Deriv Demo Connection</h2>
+<div class="status" id="status">Not connected</div>
 
-    header h1 {
-      font-size: 26px;
-      margin-bottom: 8px;
-    }
+<label for="apiToken">Deriv API token (demo, read-only)</label>
+<input id="apiToken" type="password"
+placeholder="Paste your demo read-only token"
+autocomplete="off">
 
-    header p {
-      color: #9ca3af;
-      font-size: 14px;
-    }
+<button class="connect-btn" id="connectButton">
+CONNECT DEMO ACCOUNT
+</button>
 
-    .card {
-      background: #121827;
-      border: 1px solid #252d3d;
-      border-radius: 14px;
-      padding: 18px;
-      margin-bottom: 16px;
-    }
+<p class="note">
+Use a virtual/demo token with read permission only.
+Never share your token. This dashboard does not place trades.
+</p>
+</section>
 
-    .card h2 {
-      font-size: 18px;
-      margin-bottom: 14px;
-    }
+<section class="card">
+<h2>💰 Account Overview</h2>
+<div class="balance-box">
+<span>Account Balance</span>
+<strong id="balance">—</strong>
+</div>
 
-    .status {
-      padding: 12px;
-      border-radius: 10px;
-      background: #1b2232;
-      color: #facc15;
-      text-align: center;
-      margin-bottom: 14px;
-      font-weight: bold;
-    }
+<div class="stats">
+<div class="stat">
+<strong id="ticksReceived">0</strong>
+<span>Ticks received</span>
+</div>
+<div class="stat">
+<strong id="lastDigit">—</strong>
+<span>Last digit</span>
+</div>
+<div class="stat">
+<strong id="sampleSize">0</strong>
+<span>Sample size</span>
+</div>
+</div>
+</section>
 
-    .balance-box {
-      text-align: center;
-      padding: 18px;
-      background: #0f1522;
-      border-radius: 12px;
-      margin-bottom: 12px;
-    }
+<section class="card">
+<h2>📊 Select Market</h2>
+<div class="market-grid">
+<button class="market" data-symbol="1HZ10V">Volatility 10 (1s)</button>
+<button class="market" data-symbol="1HZ25V">Volatility 25 (1s)</button>
+<button class="market" data-symbol="1HZ50V">Volatility 50 (1s)</button>
+<button class="market" data-symbol="1HZ75V">Volatility 75 (1s)</button>
+<button class="market" data-symbol="1HZ100V">Volatility 100 (1s)</button>
+</div>
+<p class="note" id="selectedMarket">Select a market to view live ticks.</p>
+</section>
 
-    .balance-label {
-      color: #9ca3af;
-      font-size: 13px;
-    }
+<section class="card">
+<h2>🤖 Select Analysis Strategy</h2>
 
-    .balance {
-      font-size: 30px;
-      font-weight: bold;
-      margin-top: 6px;
-    }
+<label for="strategy">Strategy</label>
+<select id="strategy">
+<option value="EVEN">EVEN</option>
+<option value="ODD">ODD</option>
+<option value="OVER">OVER 5</option>
+<option value="UNDER">UNDER 4</option>
+<option value="MATCHES">MATCHES</option>
+<option value="DIFFERS">DIFFERS</option>
+</select>
 
-    input,
-    select {
-      width: 100%;
-      padding: 13px;
-      margin-top: 8px;
-      margin-bottom: 12px;
-      border-radius: 9px;
-      border: 1px solid #30394d;
-      background: #0b0f19;
-      color: #ffffff;
-      outline: none;
-    }
+<label for="targetDigit">Target digit (0–9)</label>
+<input id="targetDigit" type="number" min="0" max="9" value="5">
 
-    input:focus,
-    select:focus {
-      border-color: #38bdf8;
-    }
+<p class="note">
+Strategy selection changes the displayed digit classification.
+It is not a prediction or a trading instruction.
+</p>
+</section>
 
-    button {
-      width: 100%;
-      padding: 13px;
-      border: none;
-      border-radius: 9px;
-      font-weight: bold;
-      cursor: pointer;
-      margin-top: 6px;
-    }
+<section class="card">
+<h2>🔎 Live Market Analysis</h2>
+<div class="analysis" id="analysis">
+Market: Not selected
+Last digit: —
+Strategy: EVEN
+Classification: Waiting for live ticks
+Mode: Analysis only — no trades
+</div>
+</section>
 
-    .connect-btn {
-      background: #2563eb;
-      color: white;
-    }
+<section class="card">
+<h2>⚙️ Risk Planning Settings</h2>
 
-    .start-btn {
-      background: #16a34a;
-      color: white;
-    }
+<label for="stake">Demo stake reference ($)</label>
+<input id="stake" type="number" value="0.35" min="0">
 
-    .stop-btn {
-      background: #dc2626;
-      color: white;
-    }
+<label for="stopLoss">Stop loss reference ($)</label>
+<input id="stopLoss" type="number" value="5" min="0">
 
-    button:active {
-      transform: scale(0.98);
-    }
+<label for="takeProfit">Take profit reference ($)</label>
+<input id="takeProfit" type="number" value="20" min="0">
 
-    .market-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-    }
+<label>Martingale</label>
+<select id="martingale">
+<option value="OFF">OFF — disabled</option>
+</select>
 
-    .market {
-      background: #1a2232;
-      border: 1px solid #30394d;
-      padding: 14px 8px;
-      border-radius: 10px;
-      text-align: center;
-      cursor: pointer;
-      font-size: 13px;
-    }
+<button class="connect-btn" id="saveSettings">SAVE SETTINGS</button>
 
-    .market.active {
-      border-color: #38bdf8;
-      background: #10283a;
-    }
+<p class="note">
+These are planning notes only. They do not enforce trading limits.
+</p>
+</section>
 
-    .strategy {
-      border: 1px solid #30394d;
-      background: #0f1522;
-      padding: 16px;
-      border-radius: 12px;
-    }
+<section class="card">
+<h2>🎮 Analysis Controls</h2>
+<button class="start-btn" id="startBot">▶ START MARKET ANALYSIS</button>
+<button class="stop-btn" id="stopBot">■ STOP ANALYSIS</button>
+</section>
 
-    .strategy h3 {
-      margin-bottom: 8px;
-    }
+<section class="card">
+<h2>🧾 Recent Activity</h2>
+<div class="history" id="tradeHistory">No live tick activity yet.</div>
+</section>
 
-    .strategy p {
-      color: #9ca3af;
-      font-size: 13px;
-      line-height: 1.5;
-    }
+<footer>
+<strong>OBEY KINCHI TRADING BOT</strong><br>
+Developer: Cael Langat (Obey Kinchi)<br>
+God First 🙏<br><br>
+© 2026
+</footer>
 
-    .
+</div>
+
+<script>
+"use strict";
+
+/* OBEY KINCHI TRADING BOT
+   Read-only market analysis
+   No contract purchases or trades.
+*/
+
+const APP_ID = "33YEgeMEMABjNTsoZWwU5";
+const WS_URL =
+  `wss://ws.derivws.com/websockets/v3?app_id=${APP_ID}`;
+
+let socket = null;
+let authorized = false;
+let selectedSymbol = "";
+let tickSubscription = null;
+let balanceSubscription = null;
+let tickCount = 0;
+let sampleDigits = [];
+let requestId = 0;
+
+const $ = id => document.getElementById(id);
+
+function status(message) {
+  $("status").textContent = message;
+}
+
+function activity(message) {
+  const box = $("tradeHistory");
+
+  if (box.textContent === "No live tick activity yet.") {
+    box.textContent = "";
+  }
+
+  const line = document.createElement("div");
+  line.textContent =
+    new Date().toLocaleTimeString() + " — " + message;
+
+  box.prepend(line);
+}
+
+function send(data) {
+  if (!socket || socket.readyState !== WebSocket.OPEN) {
+    status("WebSocket is not connected.");
+    return;
+  }
+
+  data.req_id = ++requestId;
+  socket.send(JSON.stringify(data));
+}
+
+function connect() {
+  const token = $("apiToken").value.trim();
+
+  if (!token) {
+    status("Please enter your Deriv API token.");
+    return;
+  }
+
+  if (socket) {
+    socket.close();
+    socket = null;
+  }
+
+  $("connectButton").disabled = true;
+  status("Connecting to Deriv...");
+
+  try {
+    socket = new WebSocket(WS_URL);
+
+    socket.onopen = () => {
+      status("Server connected. Authorizing...");
+
+      send({
+        authorize: token
+      });
+    };
+
+    socket.onmessage = event => {
+      let data;
+
+      try {
+        data = JSON.parse(event.data);
+      } catch {
+        status("Could not read server response.");
+        return;
+      }
+
+      if (data.error) {
+        status("Deriv error: " + data.error.message);
+        activity("Error: " + data.error.message);
+
+        if (data.msg_type === "authorize") {
+          $("connectButton").disabled = false;
+        }
+        return;
+      }
+
+      if (data.msg_type === "authorize") {
+        const account = data.authorize;
+
+        // Refuse non-virtual accounts.
+        const isDemo =
+          account.is_virtual === 1 ||
+          account.is_virtual === true;
+
+        if (!isDemo) {
+          status("This is not a verified demo account.");
+          socket.close();
+          return;
+        }
+
+        authorized = true;
+
+        status("Demo account connected.");
+        $("connectButton").textContent = "DISCONNECT ACCOUNT";
+        $("connectButton").disabled = false;
+
+        activity("Demo account authorized.");
+
+        send({
+          balance: 1,
+          subscribe: 1
+        });
+
+        if (selectedSymbol) subscribeTicks();
+      }
+
+      if (data.msg_type === "balance") {
+        const b = data.balance;
+
+        if (b) {
+          $("balance").textContent =
+            `${b.currency} ${Number(b.balance).toFixed(2)}`;
+
+          if (data.subscription) {
+            balanceSubscription = data.subscription.id;
+          }
+        }
+      }
+
+      if (data.msg_type === "tick") {
+        processTick(data.tick, data.subscription);
+      }
+    };
+
+    socket.onerror = () => {
+      status("Network or WebSocket error.");
+      $("connectButton").disabled = false;
+    };
+
+    socket.onclose = () => {
+      authorized = false;
+      tickSubscription = null;
+      balanceSubscription = null;
+
+      status("Not connected");
+      $("connectButton").textContent = "CONNECT DEMO ACCOUNT";
+      $("connectButton").disabled = false;
+    };
+
+  } catch (error) {
+    status("Connection error: " + error.message);
+    $("connectButton").disabled = false;
+  }
+}
+
+function disconnect() {
+  if (socket) socket.close();
+
+  socket = null;
+  authorized = false;
+  tickSubscription = null;
+  balanceSubscription = null;
+
+  status("Disconnected.");
+  $("connectButton").textContent = "CONNECT DEMO ACCOUNT";
+  $("connectButton").disabled = false;
+}
+
+function selectMarket(button) {
+  selectedSymbol = button.dataset.symbol;
+
+  document.querySelectorAll(".market").forEach(item => {
+    item.classList.remove("active");
+  });
+
+  button.classList.add("active");
+
+  $("selectedMarket").textContent =
+    "Selected market: " + button.textContent;
+
+  if (authorized) subscribeTicks();
+}
+
+function subscribeTicks() {
+  if (!authorized || !selectedSymbol) {
+    status("Connect and select a market first.");
+    return;
+  }
+
+  if (tickSubscription) {
+    send({ forget: tickSubscription });
+    tickSubscription = null;
+  }
+
+  tickCount = 0;
+  sampleDigits = [];
+
+  $("ticksReceived").textContent = "0";
+  $("sampleSize").textContent = "0";
+
+  send({
+    ticks: selectedSymbol,
+    subscribe: 1
+  });
+
+  status("Live market analysis running.");
+  $("analysis").textContent = "Waiting for live ticks...";
+}
+
+function processTick(tick, subscription) {
+  if (!tick) return;
+
+  if (subscription) {
+    tickSubscription = subscription.id;
+  }
+
+  tickCount++;
+
+  const precision = Number(tick.pip_size ?? 2);
+  const price = Number(tick.quote).toFixed(precision);
+  const digits = price.replace(".", "");
+  const digit = Number(digits.slice(-1));
+
+  sampleDigits.push(digit);
+
+  if (sampleDigits.length > 1000) {
+    sampleDigits.shift();
+  }
+
+  const strategy = $("strategy").value;
+  const target = Number($("targetDigit").value);
+
+  let result = "";
+
+  switch (strategy) {
+    case "EVEN":
+      result = digit % 2 === 0 ? "EVEN" : "ODD";
+      break;
+
+    case "ODD":
+      result = digit % 2 !== 0 ? "ODD" : "EVEN";
+      break;
+
+    case "OVER":
+      result = digit > 5 ? "OVER 5" : "NOT OVER 5";
+      break;
+
+    case "UNDER":
+      result = digit < 4 ? "UNDER 4" : "NOT UNDER 4";
+      break;
+
+    case "MATCHES":
+      result = digit === target ? "MATCH" : "NO MATCH";
+      break;
+
+    case "DIFFERS":
+      result = digit !== target ? "DIFFER" : "MATCH";
+      break;
+  }
+
+  $("lastDigit").textContent = digit;
+  $("ticksReceived").textContent = tickCount;
+  $("sampleSize").textContent = sampleDigits.length;
+
+  $("analysis").textContent =
+`Market: ${selectedSymbol}
+Last price: ${price}
+Last digit: ${digit}
+Strategy: ${strategy}
+Classification: ${result}
+Ticks received: ${tickCount}
+Sample size: ${sampleDigits.length}
+Mode: Analysis only — no trades`;
+
+}
+
+function stopAnalysis() {
+  if (tickSubscription) {
+    send({ forget: tickSubscription });
+    tickSubscription = null;
+  }
+
+  status(authorized ?
+    "Connected — analysis stopped." :
+    "Not connected");
+
+  $("analysis").textContent =
+    "Market analysis stopped. No trades placed.";
+}
+
+$("connectButton").addEventListener("click", () => {
+  if (authorized) disconnect();
+  else connect();
+});
+
+document.querySelectorAll(".market").forEach(button => {
+  button.addEventListener("click", () => selectMarket(button));
+});
+
+$("startBot").addEventListener("click", () => {
+  if (!authorized) {
+    status("Connect your demo account first.");
+    return;
+  }
+
+  if (!selectedSymbol) {
+    status("Select a market first.");
+    return;
+  }
+
+  subscribeTicks();
+});
+
+$("stopBot").addEventListener("click", stopAnalysis);
+
+$("saveSettings").addEventListener("click", () => {
+  status("Planning settings saved for this session.");
+  activity("Risk planning settings saved.");
+});
+
+window.addEventListener("beforeunload", () => {
+  if (socket) socket.close();
+});
+
+status("Not connected");
+console.log("Obey Kinchi Trading Bot loaded.");
+</script>
+
+</body>
+</html>
