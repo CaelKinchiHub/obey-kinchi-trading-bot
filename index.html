@@ -1,173 +1,270 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#0b0f19">
-  <title>OBEY KINCHI TRADING BOT</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080d18">
+<title>OBEY KINCHI TRADING BOT</title>
 
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:#080d18;color:#f8fafc;
+  font-family:Arial,sans-serif;min-height:100vh;
+}
+.container{max-width:950px;margin:auto;padding:16px}
+header{text-align:center;padding:25px 10px}
+.logo{
+  width:65px;height:65px;border-radius:18px;
+  background:linear-gradient(135deg,#2563eb,#16a34a);
+  display:grid;place-items:center;margin:0 auto 13px;
+  font-size:25px;font-weight:bold;
+}
+h1{font-size:25px;letter-spacing:1px}
+.subtitle{color:#9ca3af;font-size:13px;margin-top:8px}
+.powered{color:#38bdf8;font-size:12px;margin-top:9px}
+.card{
+  background:#111827;border:1px solid #263247;
+  border-radius:15px;padding:18px;margin-bottom:15px;
+}
+h2{font-size:17px;margin-bottom:15px}
+h3{font-size:14px;margin-bottom:10px}
+label{display:block;font-size:13px;color:#cbd5e1;margin:12px 0 6px}
+input,select{
+  width:100%;padding:13px;border:1px solid #344158;
+  border-radius:9px;background:#080d18;color:white;
+  font-size:14px;outline:none;
+}
+input:focus,select:focus{border-color:#38bdf8}
+button{
+  border:0;border-radius:9px;padding:13px;
+  font-size:14px;font-weight:bold;cursor:pointer;
+}
+.connect-btn{width:100%;background:#2563eb;color:white;margin-top:12px}
+.start-btn{background:#15803d;color:white}
+.stop-btn{background:#b91c1c;color:white}
+.secondary-btn{background:#263449;color:white}
+button:disabled{opacity:.45;cursor:not-allowed}
+.status{
+  background:#202b3e;color:#facc15;padding:12px;
+  border-radius:9px;text-align:center;font-size:13px;
+  margin-bottom:14px;font-weight:bold;
+}
+.status.running{color:#4ade80}
+.balance-box{
+  background:#080d18;border-radius:12px;
+  text-align:center;padding:20px;margin-bottom:12px;
+}
+.balance-label{color:#94a3b8;font-size:12px}
+.balance{font-size:30px;font-weight:bold;margin-top:7px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:11px}
+.stat{
+  background:#080d18;padding:14px;border-radius:10px;
+  border:1px solid #263247;
+}
+.stat small{color:#94a3b8;font-size:12px}
+.stat strong{display:block;font-size:19px;margin-top:8px}
+.market-grid{
+  display:grid;grid-template-columns:repeat(2,1fr);gap:9px;
+}
+.market{
+  padding:14px 7px;background:#080d18;
+  border:1px solid #344158;color:white;border-radius:9px;
+}
+.market.active{border-color:#38bdf8;background:#10243a;color:#7dd3fc}
+.note{
+  font-size:12px;line-height:1.6;color:#94a3b8;
+  margin-top:10px;
+}
+.warning{
+  background:#382a13;border:1px solid #8a641c;
+  color:#fde68a;padding:12px;border-radius:9px;
+  font-size:12px;line-height:1.6;margin-top:12px;
+}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.history{
+  background:#080d18;border-radius:9px;padding:13px;
+  color:#94a3b8;font-size:13px;min-height:50px;
+}
+footer{text-align:center;padding:22px 10px;color:#94a3b8;font-size:12px;line-height:1.8}
+footer strong{color:#38bdf8}
+hr{border:0;border-top:1px solid #263247;margin:15px 0}
+@media(min-width:600px){
+ .market-grid{grid-template-columns:repeat(5,1fr)}
+ .grid{grid-template-columns:repeat(4,1fr)}
+}
+</style>
+</head>
 
-    body {
-      font-family: Arial, sans-serif;
-      background: #0b0f19;
-      color: #ffffff;
-      min-height: 100vh;
-    }
+<body>
+<div class="container">
 
-    .container {
-      width: 100%;
-      max-width: 900px;
-      margin: auto;
-      padding: 16px;
-    }
+<header>
+  <div class="logo">OK</div>
+  <h1>OBEY KINCHI TRADING BOT</h1>
+  <p class="subtitle">Deriv Market Analysis &amp; Trading Dashboard</p>
+  <p class="powered">Powered by Obey Kinchi · God First 🙏</p>
+</header>
 
-    header {
-      text-align: center;
-      padding: 20px 10px;
-      margin-bottom: 16px;
-    }
+<section class="card">
+  <h2>🔐 Deriv Account Connection</h2>
+  <div class="status" id="connectionStatus">Not connected</div>
 
-    header h1 {
-      font-size: 26px;
-      margin-bottom: 8px;
-    }
+  <label for="accountMode">Account Mode</label>
+  <select id="accountMode">
+    <option value="demo">Demo Account</option>
+    <option value="real">Real Account</option>
+  </select>
 
-    header p {
-      color: #9ca3af;
-      font-size: 14px;
-    }
+  <label for="accountToken">Deriv API Token / Personal Access Token</label>
+  <input id="accountToken" type="password"
+    placeholder="Paste your Deriv token here"
+    autocomplete="off">
 
-    .card {
-      background: #121827;
-      border: 1px solid #252d3d;
-      border-radius: 14px;
-      padding: 18px;
-      margin-bottom: 16px;
-    }
+  <button class="connect-btn" id="connectButton" type="button">
+    CONNECT DERIV ACCOUNT
+  </button>
 
-    .card h2 {
-      font-size: 18px;
-      margin-bottom: 14px;
-    }
+  <p class="note">
+    Your token is private. Never send it to anyone or publish it on GitHub.
+    Use a token with only the permissions needed.
+  </p>
 
-    .status {
-      padding: 12px;
-      border-radius: 10px;
-      background: #1b2232;
-      color: #facc15;
-      text-align: center;
-      margin-bottom: 14px;
-      font-weight: bold;
-    }
+  <div class="warning" id="realWarning">
+    Real account mode: live trading must remain locked until you
+    explicitly confirm the account and each live trading session.
+  </div>
 
-    .balance-box {
-      text-align: center;
-      padding: 18px;
-      background: #0f1522;
-      border-radius: 12px;
-      margin-bottom: 12px;
-    }
+  <div class="balance-box">
+    <div class="balance-label">ACCOUNT BALANCE</div>
+    <div class="balance" id="balance">$0.00</div>
+    <p class="note" id="accountInfo">Account details will appear after connection.</p>
+  </div>
+</section>
 
-    .balance-label {
-      color: #9ca3af;
-      font-size: 13px;
-    }
+<section class="card">
+  <h2>📊 Trading Performance</h2>
+  <div class="grid">
+    <div class="stat"><small>Total Profit / Loss</small><strong id="totalPL">$0.00</strong></div>
+    <div class="stat"><small>Win Rate</small><strong id="winRate">0%</strong></div>
+    <div class="stat"><small>Wins</small><strong id="totalWins">0</strong></div>
+    <div class="stat"><small>Losses</small><strong id="totalLosses">0</strong></div>
+  </div>
+</section>
 
-    .balance {
-      font-size: 30px;
-      font-weight: bold;
-      margin-top: 6px;
-    }
+<section class="card">
+  <h2>📈 Select Market</h2>
+  <div class="market-grid">
+    <button class="market active" data-market="R_10">Volatility 10 (1s)</button>
+    <button class="market" data-market="R_25">Volatility 25 (1s)</button>
+    <button class="market" data-market="R_50">Volatility 50 (1s)</button>
+    <button class="market" data-market="R_75">Volatility 75 (1s)</button>
+    <button class="market" data-market="R_100">Volatility 100 (1s)</button>
+  </div>
+  <p class="note" id="selectedMarket">Selected market: Volatility 10 (1s)</p>
+</section>
 
-    input,
-    select {
-      width: 100%;
-      padding: 13px;
-      margin-top: 8px;
-      margin-bottom: 12px;
-      border-radius: 9px;
-      border: 1px solid #30394d;
-      background: #0b0f19;
-      color: #ffffff;
-      outline: none;
-    }
+<section class="card">
+  <h2>⚙️ Strategy Settings</h2>
 
-    input:focus,
-    select:focus {
-      border-color: #38bdf8;
-    }
+  <label for="strategy">Choose Strategy</label>
+  <select id="strategy">
+    <option value="even_odd">Even / Odd</option>
+    <option value="over_under">Over / Under</option>
+    <option value="matches_differs">Matches / Differs</option>
+    <option value="scalper">Scalper</option>
+  </select>
 
-    button {
-      width: 100%;
-      padding: 13px;
-      border: none;
-      border-radius: 9px;
-      font-weight: bold;
-      cursor: pointer;
-      margin-top: 6px;
-    }
+  <label for="contract">Contract Type</label>
+  <select id="contract">
+    <option value="DIGITEVEN">Even</option>
+    <option value="DIGITODD">Odd</option>
+    <option value="DIGITOVER">Over</option>
+    <option value="DIGITUNDER">Under</option>
+    <option value="DIGITMATCH">Matches</option>
+    <option value="DIGITDIFF">Differs</option>
+  </select>
 
-    .connect-btn {
-      background: #2563eb;
-      color: white;
-    }
+  <label for="barrier">Digit Barrier (0–9)</label>
+  <select id="barrier">
+    <option value="5">5</option>
+    <option value="4">4</option>
+    <option value="3">3</option>
+    <option value="6">6</option>
+    <option value="7">7</option>
+    <option value="8">8</option>
+    <option value="9">9</option>
+    <option value="0">0</option>
+    <option value="1">1</option>
+    <option value="2">2</option>
+  </select>
 
-    .start-btn {
-      background: #16a34a;
-      color: white;
-    }
+  <label for="stake">Stake (USD)</label>
+  <input id="stake" type="number" min="0.35" step="0.01" value="0.35">
 
-    .stop-btn {
-      background: #dc2626;
-      color: white;
-    }
+  <div class="grid">
+    <div>
+      <label for="stopLoss">Stop Loss (USD)</label>
+      <input id="stopLoss" type="number" min="0.01" step="0.01" value="5">
+    </div>
+    <div>
+      <label for="takeProfit">Take Profit (USD)</label>
+      <input id="takeProfit" type="number" min="0.01" step="0.01" value="20">
+    </div>
+  </div>
 
-    button:active {
-      transform: scale(0.98);
-    }
+  <label for="martingale">Martingale</label>
+  <select id="martingale">
+    <option value="off">OFF — Recommended</option>
+    <option value="on">ON — High Risk</option>
+  </select>
 
-    .market-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-    }
+  <div class="warning">
+    Risk control: Martingale is OFF by default. Never increase your stake
+    to recover a loss. Stop after your chosen loss limit.
+  </div>
+</section>
 
-    .market {
-      background: #1a2232;
-      border: 1px solid #30394d;
-      padding: 14px 8px;
-      border-radius: 10px;
-      text-align: center;
-      cursor: pointer;
-      font-size: 13px;
-    }
+<section class="card">
+  <h2>🤖 Bot Controls</h2>
+  <div class="status" id="botStatus">Bot stopped — waiting for connection</div>
+  <div class="actions">
+    <button class="start-btn" id="startButton" disabled>START BOT</button>
+    <button class="stop-btn" id="stopButton">STOP BOT</button>
+  </div>
+  <p class="note">
+    Trading controls will be enabled after the Deriv connection,
+    account-mode checks and strategy validation are implemented.
+  </p>
+</section>
 
-    .market.active {
-      border-color: #38bdf8;
-      background: #10283a;
-    }
+<section class="card">
+  <h2>📜 Trade History</h2>
+  <div class="history" id="tradeHistory">
+    No trades recorded yet.
+  </div>
+</section>
 
-    .strategy {
-      border: 1px solid #30394d;
-      background: #0f1522;
-      padding: 16px;
-      border-radius: 12px;
-    }
+<section class="card">
+  <h2>📚 Learning &amp; Safety</h2>
+  <p class="note">
+    Learn market behaviour, digit analysis, risk management and trading
+    discipline. Signals and learning are for educational purposes.
+    No strategy guarantees profit.
+  </p>
+  <p class="note"><strong>Learning is free.</strong></p>
+</section>
 
-    .strategy h3 {
-      margin-bottom: 8px;
-    }
+<footer>
+  <strong>OBEY KINCHI TRADING BOT</strong><br>
+  Created by Cael Langat (Obey Kinchi).<br>
+  God First 🙏 · Rest on the Sabbath.<br>
+  Trade responsibly. Protect your capital.
+</footer>
 
-    .strategy p {
-      color: #9ca3af;
-      font-size: 13px;
-      line-height: 1.5;
-    }
+</div>
 
-    .
+<script src="script.js"></script>
+</body>
+</html>
